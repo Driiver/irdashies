@@ -18,6 +18,7 @@ export interface InputBarProps {
     includeBrake: boolean;
     includeThrottle: boolean;
     includeAbs: boolean;
+    showInputValues: boolean;
   };
 }
 
@@ -31,10 +32,17 @@ export const InputBar = ({
     includeBrake: true,
     includeThrottle: true,
     includeAbs: true,
+    showInputValues:true,
   },
 }: InputBarProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
-  const { includeAbs = true, includeClutch, includeBrake, includeThrottle } = settings;
+  const {
+    includeAbs = true,
+    includeClutch,
+    includeBrake,
+    includeThrottle,
+    showInputValues,
+  } = settings;
 
   useEffect(() => {
     // Filter and map the values based on settings
@@ -44,22 +52,54 @@ export const InputBar = ({
       if (key === 'brake') return includeBrake;
       return false;
     }).map(({ key, color }) => ({
-      value: key === 'clutch' ? clutch ?? 0 : key === 'brake' ? brake ?? 0 : throttle ?? 0,
-      color: key === 'brake' && brakeAbsActive && includeAbs ? getColor('yellow', 500) : color
+      value:
+        key === 'clutch'
+          ? (clutch ?? 0)
+          : key === 'brake'
+            ? (brake ?? 0)
+            : (throttle ?? 0),
+      color:
+        key === 'brake' && brakeAbsActive && includeAbs
+          ? getColor('yellow', 500)
+          : color,
     }));
 
-    drawBars(svgRef.current, activeInputs, brakeAbsActive, includeAbs);
-  }, [brake, throttle, clutch, brakeAbsActive, includeClutch, includeBrake, includeThrottle, includeAbs]);
+    drawBars(
+      svgRef.current,
+      activeInputs,
+      brakeAbsActive,
+      includeAbs,
+      showInputValues
+    );
+  }, [
+    brake,
+    throttle,
+    clutch,
+    brakeAbsActive,
+    includeClutch,
+    includeBrake,
+    includeThrottle,
+    includeAbs,
+    showInputValues,
+  ]);
 
   return <svg ref={svgRef} width="120"></svg>;
 };
 
-function drawBars(svgElement: SVGSVGElement | null, data: { value: number; color: string }[], brakeAbsActive?: boolean, includeAbs?: boolean) {
+function drawBars(
+  svgElement: SVGSVGElement | null,
+  data: { value: number; color: string }[],
+  brakeAbsActive?: boolean,
+  includeAbs?: boolean,
+  showInputValues?: boolean
+) {
   if (!svgElement) return;
 
-  const topOffset = 15;
+  const topOffset = showInputValues ? 15 : 0;
   const width = svgElement.clientWidth;
   const height = svgElement.clientHeight - topOffset;
+  const tophat_width = 3;
+  const tophat_position = 5; // mesurée en px depuis le haut
 
   const xScale = d3
     .scaleBand()
@@ -72,38 +112,82 @@ function drawBars(svgElement: SVGSVGElement | null, data: { value: number; color
   const svg = d3.select(svgElement);
   svg.selectAll('*').remove();
 
+  // MASKS: un masque par barre
+  const masks = svg
+    .selectAll('mask')
+    .data(data)
+    .enter()
+    .append('mask')
+    .attr('id', (_, i) => `mask-${i}`);
+
+  // Chaque masque : blanc = visible, noir = trou
+  masks.each(function (d, i) {
+    if (d.value === 1) {
+      const m = d3.select(this);
+
+      // fond blanc = tout visible
+      m.append('rect')
+        .attr('x', 0)
+        .attr('y', 0)
+        .attr('width', width)
+        .attr('height', height + topOffset)
+        .attr('fill', 'white');
+
+      // Si valeur = 100%, on crée un trou
+      if (d.value === 1) {
+        m.append('rect')
+          .attr('x', xScale(i.toString()) ?? 0)
+          .attr('y', yScale(d.value) + tophat_position + topOffset) // proche du top de la barre
+          .attr('width', xScale.bandwidth())
+          .attr('height', tophat_width) // largeur du trou
+          .attr('fill', 'black'); // noir = devient invisible
+      }
+    }
+  });
+
+  // display the 3 inputs
   svg
-    .selectAll('rect')
+    .selectAll('rect.bar')
     .data(data)
     .enter()
     .append('rect')
+    .attr('class', 'bar')
     .attr('x', (_, i) => xScale(i.toString()) ?? 0)
     .attr('y', (d) => yScale(d.value) + topOffset)
     .attr('width', xScale.bandwidth())
     .attr('height', (d) => height - yScale(d.value))
-    .attr('fill', (d) => d.color);
+    .attr('fill', (d) => d.color)
+    .attr('mask', (d, i) => (d.value === 1 ? `url(#mask-${i})` : '')); // on ajoute un mask seulement si 100% pour l'instant
 
-  svg
-    .selectAll('text.value')
-    .data(data)
-    .enter()
-    .append('text')
-    .attr('class', 'value')
-    .attr('x', (_, i) => (xScale(i.toString()) ?? 0) + xScale.bandwidth() / 2)
-    .attr('y', () => 10)
-    .attr('text-anchor', 'middle')
-    .attr('font-size', '10px')
-    .attr('fill', 'white')
-    .text((d) => (d.value * 100).toFixed(0));
+  // display the value of the input at the top of the bar
+  if (showInputValues) {
+    svg
+      .selectAll('text.value')
+      .data(data)
+      .enter()
+      .append('text')
+      .attr('class', 'value')
+      .attr('x', (_, i) => (xScale(i.toString()) ?? 0) + xScale.bandwidth() / 2)
+      .attr('y', () => 10)
+      .attr('text-anchor', 'middle')
+      .attr('font-size', '10px')
+      .attr('fill', 'white')
+      .text((d) => (d.value * 100).toFixed(0));
+  }
 
   // Overlay ABS label if needed
   if (brakeAbsActive && includeAbs) {
     // Find the brake bar index
-    const brakeIndex = data.findIndex((d, i) => INPUT_CONFIG[i].key === 'brake');
+    const brakeIndex = data.findIndex(
+      (d, i) => INPUT_CONFIG[i].key === 'brake'
+    );
     if (brakeIndex !== -1) {
       svg
         .append('text')
-        .attr('x', (xScale(brakeIndex.toString()) ?? 0) + xScale.bandwidth() / 2)
+        .attr(
+          'x',
+          (xScale(brakeIndex.toString()) ?? 0) + xScale.bandwidth() / 2
+        )
         .attr('y', height + topOffset - 4) // 4px above the bottom of the bar
         .attr('text-anchor', 'middle')
         .attr('font-size', '11px')

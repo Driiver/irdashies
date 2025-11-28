@@ -20,6 +20,7 @@ const defaultConfig: InputWidgetSettings['config'] = {
     includeBrake: true,
     includeThrottle: true,
     includeAbs: true,
+    showInputValues:true
   },
   gear: {
     enabled: true,
@@ -62,7 +63,8 @@ const migrateConfig = (
     },
     bar: {
       enabled:
-        (config.bar as { enabled?: boolean })?.enabled ?? defaultConfig.bar.enabled,
+        (config.bar as { enabled?: boolean })?.enabled ??
+        defaultConfig.bar.enabled,
       includeClutch:
         (config.bar as { includeClutch?: boolean })?.includeClutch ??
         defaultConfig.bar.includeClutch,
@@ -75,6 +77,9 @@ const migrateConfig = (
       includeAbs:
         (config.bar as { includeAbs?: boolean })?.includeAbs ??
         defaultConfig.bar.includeAbs,
+      showInputValues:
+        (config.bar as { showInputValues?: boolean })?.showInputValues ??
+        defaultConfig.bar.showInputValues,
     },
     gear: {
       enabled:
@@ -90,11 +95,16 @@ const migrateConfig = (
         defaultConfig.steer.enabled,
       config: {
         style:
-          ((config.steer as { config?: { style?: 'formula' | 'lmp' | 'nascar' | 'ushape' | 'default' } })?.config?.style) ??
-          defaultConfig.steer.config.style,
+          (
+            config.steer as {
+              config?: {
+                style?: 'formula' | 'lmp' | 'nascar' | 'ushape' | 'default';
+              };
+            }
+          )?.config?.style ?? defaultConfig.steer.config.style,
         color:
-          ((config.steer as { config?: { color?: 'dark' | 'light' } })?.config?.color) ??
-          defaultConfig.steer.config.color,
+          (config.steer as { config?: { color?: 'dark' | 'light' } })?.config
+            ?.color ?? defaultConfig.steer.config.color,
       },
     },
   };
@@ -129,9 +139,13 @@ export const InputSettings = () => {
           {/* Trace Settings */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-medium text-slate-200">Trace Settings</h3>
+              <h3 className="text-lg font-medium text-slate-200">
+                Trace Settings
+              </h3>
               <div className="flex items-center gap-3">
-                <span className="text-sm text-slate-300">Enable Trace Display</span>
+                <span className="text-sm text-slate-300">
+                  Enable Trace Display
+                </span>
                 <ToggleSwitch
                   enabled={config.trace.enabled}
                   onToggle={(enabled) =>
@@ -148,12 +162,17 @@ export const InputSettings = () => {
                     checked={config.trace.includeThrottle}
                     onChange={(e) =>
                       handleConfigChange({
-                        trace: { ...config.trace, includeThrottle: e.target.checked },
+                        trace: {
+                          ...config.trace,
+                          includeThrottle: e.target.checked,
+                        },
                       })
                     }
                     className="form-checkbox h-4 w-4 text-blue-500 rounded border-slate-500 bg-slate-700"
                   />
-                  <span className="text-sm text-slate-200">Show Throttle Trace</span>
+                  <span className="text-sm text-slate-200">
+                    Show Throttle Trace
+                  </span>
                 </label>
                 <label className="flex items-center space-x-2">
                   <input
@@ -161,12 +180,17 @@ export const InputSettings = () => {
                     checked={config.trace.includeBrake}
                     onChange={(e) =>
                       handleConfigChange({
-                        trace: { ...config.trace, includeBrake: e.target.checked },
+                        trace: {
+                          ...config.trace,
+                          includeBrake: e.target.checked,
+                        },
                       })
                     }
                     className="form-checkbox h-4 w-4 text-blue-500 rounded border-slate-500 bg-slate-700"
                   />
-                  <span className="text-sm text-slate-200">Show Brake Trace</span>
+                  <span className="text-sm text-slate-200">
+                    Show Brake Trace
+                  </span>
                 </label>
                 <label className="flex items-center space-x-2">
                   <input
@@ -174,12 +198,17 @@ export const InputSettings = () => {
                     checked={config.trace.includeAbs}
                     onChange={(e) =>
                       handleConfigChange({
-                        trace: { ...config.trace, includeAbs: e.target.checked },
+                        trace: {
+                          ...config.trace,
+                          includeAbs: e.target.checked,
+                        },
                       })
                     }
                     className="form-checkbox h-4 w-4 text-blue-500 rounded border-slate-500 bg-slate-700"
                   />
-                  <span className="text-sm text-slate-200">Show ABS Visual Indicator</span>
+                  <span className="text-sm text-slate-200">
+                    Show ABS Visual Indicator
+                  </span>
                 </label>
                 <label className="flex items-center space-x-2">
                   <input
@@ -187,12 +216,17 @@ export const InputSettings = () => {
                     checked={config.trace.includeSteer ?? true}
                     onChange={(e) =>
                       handleConfigChange({
-                        trace: { ...config.trace, includeSteer: e.target.checked },
+                        trace: {
+                          ...config.trace,
+                          includeSteer: e.target.checked,
+                        },
                       })
                     }
                     className="form-checkbox h-4 w-4 text-blue-500 rounded border-slate-500 bg-slate-700"
                   />
-                  <span className="text-sm text-slate-200">Show Steering Trace</span>
+                  <span className="text-sm text-slate-200">
+                    Show Steering Trace
+                  </span>
                 </label>
               </div>
             )}
@@ -201,9 +235,13 @@ export const InputSettings = () => {
           {/* Bar Settings */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-medium text-slate-200">Bar Settings</h3>
+              <h3 className="text-lg font-medium text-slate-200">
+                Bar Settings
+              </h3>
               <div className="flex items-center gap-3">
-                <span className="text-sm text-slate-300">Enable Bar Display</span>
+                <span className="text-sm text-slate-300">
+                  Enable Bar Display
+                </span>
                 <ToggleSwitch
                   enabled={config.bar.enabled}
                   onToggle={(enabled) =>
@@ -225,7 +263,9 @@ export const InputSettings = () => {
                     }
                     className="form-checkbox h-4 w-4 text-blue-500 rounded border-slate-500 bg-slate-700"
                   />
-                  <span className="text-sm text-slate-200">Show Clutch Bar</span>
+                  <span className="text-sm text-slate-200">
+                    Show Clutch Bar
+                  </span>
                 </label>
                 <label className="flex items-center space-x-2">
                   <input
@@ -246,12 +286,17 @@ export const InputSettings = () => {
                     checked={config.bar.includeThrottle}
                     onChange={(e) =>
                       handleConfigChange({
-                        bar: { ...config.bar, includeThrottle: e.target.checked },
+                        bar: {
+                          ...config.bar,
+                          includeThrottle: e.target.checked,
+                        },
                       })
                     }
                     className="form-checkbox h-4 w-4 text-blue-500 rounded border-slate-500 bg-slate-700"
                   />
-                  <span className="text-sm text-slate-200">Show Throttle Bar</span>
+                  <span className="text-sm text-slate-200">
+                    Show Throttle Bar
+                  </span>
                 </label>
                 <label className="flex items-center space-x-2">
                   <input
@@ -264,7 +309,24 @@ export const InputSettings = () => {
                     }
                     className="form-checkbox h-4 w-4 text-blue-500 rounded border-slate-500 bg-slate-700"
                   />
-                  <span className="text-sm text-slate-200">Show ABS Visual Indicator</span>
+                  <span className="text-sm text-slate-200">
+                    Show ABS Visual Indicator
+                  </span>
+                </label>
+                <label className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    checked={config.bar.showInputValues}
+                    onChange={(e) =>
+                      handleConfigChange({
+                        bar: { ...config.bar, showInputValues: e.target.checked },
+                      })
+                    }
+                    className="form-checkbox h-4 w-4 text-blue-500 rounded border-slate-500 bg-slate-700"
+                  />
+                  <span className="text-sm text-slate-200">
+                    Show Input Values
+                  </span>
                 </label>
               </div>
             )}
@@ -300,7 +362,12 @@ export const InputSettings = () => {
                           ...config.steer,
                           config: {
                             ...config.steer.config,
-                            style: e.target.value as 'formula' | 'lmp' | 'nascar' | 'ushape' | 'default',
+                            style: e.target.value as
+                              | 'formula'
+                              | 'lmp'
+                              | 'nascar'
+                              | 'ushape'
+                              | 'default',
                           },
                         },
                       })
@@ -342,9 +409,13 @@ export const InputSettings = () => {
           {/* Gear Settings */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-medium text-slate-200">Gear Settings</h3>
+              <h3 className="text-lg font-medium text-slate-200">
+                Gear Settings
+              </h3>
               <div className="flex items-center gap-3">
-                <span className="text-sm text-slate-300">Enable Gear Display</span>
+                <span className="text-sm text-slate-300">
+                  Enable Gear Display
+                </span>
                 <ToggleSwitch
                   enabled={config.gear.enabled}
                   onToggle={(enabled) =>

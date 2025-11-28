@@ -8,6 +8,7 @@ const settings = {
   includeThrottle: true,
   includeClutch: true,
   includeAbs: true,
+  showInputValues:true,
 };
 
 describe('InputBar', () => {
@@ -55,12 +56,18 @@ describe('InputBar', () => {
 
   it('renders the throttle and brake bars when includeThrottle and includeBrake are true', () => {
     const { container } = render(
-      <InputBar brake={0.5} throttle={0.7} clutch={0.3} settings={{
-        includeBrake: true,
-        includeThrottle: true,
-        includeClutch: false,
-        includeAbs: false,
-      }} />
+      <InputBar
+        brake={0.5}
+        throttle={0.7}
+        clutch={0.3}
+        settings={{
+          includeBrake: true,
+          includeThrottle: true,
+          includeClutch: false,
+          includeAbs: false,
+          showInputValues:true,
+        }}
+      />
     );
     const rectElements = container.querySelectorAll('rect');
     expect(rectElements.length).toBe(2);

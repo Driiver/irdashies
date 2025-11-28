@@ -37,15 +37,16 @@ type Story = StoryObj<typeof InputBar>;
 export const Primary: Story = {
   render: (args) => <InputBar {...args} />,
   args: {
-    brake: 0.5,
-    throttle: 0.5,
-    clutch: 0.5,
+    brake: 0.61,
+    throttle: 1,
+    clutch: 0.0001,
     brakeAbsActive: false,
     settings: {
       includeBrake: true,
       includeThrottle: true,
       includeClutch: true,
       includeAbs: true,
+      showInputValues:true,
     },
   },
 };

@@ -96,6 +96,7 @@ export interface InputWidgetSettings extends BaseWidgetSettings {
       includeBrake: boolean;
       includeThrottle: boolean;
       includeAbs: boolean;
+      showInputValues:boolean;
     };
     gear: {
       enabled: boolean;
